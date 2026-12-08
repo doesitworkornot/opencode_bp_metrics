@@ -35,8 +35,8 @@ const scenarios = Object.fromEntries(Object.entries(sourceModel.scenarios).map((
 const bundle = {
   version: 1, builtAt: new Date().toISOString(), timezone: 'UTC', manifests,
   datasets: {
-    observed: { label: 'Прогон ДЗ 2', kind: 'observed-technical', note: 'Один реальный технический прогон с моделями. Решения участников синтетические.', records },
-    drill: { label: 'Учебные сбои', kind: 'simulated', note: 'Смоделированные события для проверки мониторинга. Это не результаты работы агентов.', records: drill }
+    observed: { label: 'Прогон ДЗ 2', kind: 'observed-technical', note: 'Один технический прогон с моделями. Решения участников заданы для учебной проверки.', records },
+    drill: { label: 'Учебные сбои', kind: 'simulated', note: 'События смоделированы для проверки мониторинга. В реальной работе агентов они не наблюдались.', records: drill }
   },
   economy: { status: sourceModel.status, model: sourceModel.model_assumptions, scenarios }
 };

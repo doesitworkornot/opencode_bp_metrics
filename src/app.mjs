@@ -12,6 +12,7 @@ const roleNames = { analyst: 'Анализ', planner: 'План', designer: 'С�
 const statusNames = { done: 'Завершено', failed: 'Сбой', interrupted: 'Прервано', pending: 'В работе', direction: 'Нужно решение', blocked: 'Заблокировано', acceptance: 'Ждёт приёмки', release: 'Ждёт выпуска', customer: 'Ждёт заказчика', working: 'В работе', plan: 'Ждёт согласования', clarification: 'Нужно уточнение', handoff: 'Передача', checkpoint: 'Контрольная точка', paused: 'Пауза', requirements: 'Требования', cancelled: 'Отменено' };
 const badge = (text, tone = '') => `<span class="badge ${tone}">${esc(text)}</span>`;
 const sourceLink = path => /^sources\/[\w/.-]+$/.test(path || '') ? `<a href="${esc(path)}" target="_blank" rel="noopener">Источник ↗</a>` : 'Нет ссылки';
+const taskTitle = task => task.annotations?.displayTitle || task.title;
 let bundle, current, activeTab = 'process', roleFilter = '', issueFilter = '';
 let econInputs = null, econScenario = 'base';
 
@@ -36,7 +37,7 @@ function setDataset() {
   const records = bundle.datasets[$('dataset').value].records;
   const days = records.map(r => r.state.createdAt.slice(0, 10)).sort();
   $('from').value = days[0] || ''; $('to').value = days.at(-1) || '';
-  $('task').innerHTML = '<option value="">Все задачи</option>' + records.map(r => `<option value="${esc(r.state.id)}">${esc(r.state.title)}</option>`).join('');
+  $('task').innerHTML = '<option value="">Все задачи</option>' + records.map(r => `<option value="${esc(r.state.id)}">${esc(r.annotations?.displayTitle || r.state.title)}</option>`).join('');
   roleFilter = ''; issueFilter = ''; render();
 }
 function render() {
@@ -48,7 +49,9 @@ function render() {
   $('error').hidden = true;
   current = aggregate(dataset.records, { from: $('from').value, to: $('to').value, taskId: $('task').value });
   const a = current, simulated = dataset.kind === 'simulated';
-  $('notice').innerHTML = `<div class="notice ${simulated ? 'warning' : ''}">${badge(simulated ? 'СИМУЛЯЦИЯ' : 'ТЕХНИЧЕСКИЙ ПРОГОН', simulated ? 'warn' : 'blue')}<div><strong>${esc(dataset.note)}</strong><br>Выбрано задач: ${a.taskCount}. Реальных коммерческих приёмок: ${a.businessAccepted}. Пороги заданы для учебных оповещений; SLA по ним не согласованы.</div></div>`;
+  $('notice').innerHTML = `<div class="notice ${simulated ? 'warning' : ''}">${badge(simulated ? 'Сценарные данные' : 'Журнал системы', simulated ? 'warn' : 'blue')}<div><strong>${esc(dataset.note)}</strong><br>Выбрано задач: ${a.taskCount}. Реальных коммерческих приёмок: ${a.businessAccepted}. Пороги предварительные; SLA по ним не согласованы.</div></div>`;
+  const latest = dataset.records.map(r => r.state.updatedAt).sort().at(-1);
+  $('freshness').innerHTML = `<strong>${esc(dataset.label)}</strong>События: ${date(latest)} UTC<br>Сборка: ${date(bundle.builtAt)} UTC`;
   $('incident-count').textContent = a.issues.length;
   renderProcess(); renderIncidents();
 }
@@ -76,22 +79,30 @@ function renderProcess() {
       ${card('M10', 'Бизнес-пакеты в выборке', num(a.businessAccepted), 'ПСП · технические решения исключены', 'Фактический бизнес-эффект пока не измерен', 'neutral')}
     </div>
     <div class="grid2"><section class="box"><h2>Что требует внимания</h2><p class="caption">Следующие действия для выбранных задач</p>
-      ${a.attentionTasks.length ? a.attentionTasks.map((t, i) => `<div class="focus-row"><span class="number">${i + 1}</span><div><p><strong>${esc(t.title)}</strong> ${badge(statusNames[t.status] || t.status, 'warn')}</p><small>${esc(t.owner)} · ${esc(t.annotations.nextAction || 'Проверить состояние задачи и записать решение о следующем шаге.')}</small></div></div>`).join('') : `<div class="focus-row"><span class="number">✓</span><div><p>В выбранных задачах нет ожидающих решений</p><small>Технический прогон завершён. Приёмка реальным заказчиком в нём не проводилась.</small></div></div>`}
+      ${a.attentionTasks.length ? a.attentionTasks.map((t, i) => `<div class="focus-row"><span class="number">${i + 1}</span><div><p><strong>${esc(taskTitle(t))}</strong> ${badge(statusNames[t.status] || t.status, 'warn')}</p><small>${esc(t.owner)} · ${esc(t.annotations.nextAction || 'Проверить состояние задачи и записать решение о следующем шаге.')}</small></div></div>`).join('') : `<div class="focus-row"><span class="number">✓</span><div><p>В выбранных задачах нет ожидающих решений</p><small>Коммерческая приёмка учитывается отдельно от завершения задачи.</small></div></div>`}
       ${a.costCoverage !== 1 ? '<div class="focus-row"><span class="number">!</span><div><p>Подключить учёт труда и расходов</p><small>Нет биллинга и активного времени человека. Себестоимость реального результата неизвестна.</small></div></div>' : ''}
       ${a.firstPassRate !== null && a.firstPassRate < .8 ? `<div class="focus-row"><span class="number">↺</span><div><p>Разобрать возврат на первом ревью</p><small>Посмотреть причину и доказательство исправления в журнале.</small></div></div>` : ''}
       <button class="linkbutton" id="open-incidents">Открыть сбои и журнал →</button>
     </section><section class="box"><h2>Что известно о затратах</h2><p class="caption">Измеренные значения и недостающие данные</p><table><tbody>
       <tr><td>Расходы на роли</td><td class="right">${rub(a.totalCostRub)}</td></tr>
       <tr><td>Активный труд человека</td><td class="right">Нет данных</td></tr>
-      <tr><td>Решения в журнале</td><td class="right">${a.decisions}<small>В учебных источниках синтетические</small></td></tr>
+      <tr><td>Решения в журнале</td><td class="right">${a.decisions}<small>Синтетические решения исключены из бизнес-приёмки</small></td></tr>
       <tr><td>Ожидание передачи</td><td class="right">${time(a.handoffSeconds)}<small>мин:сек · transfer → take</small></td></tr>
-      </tbody></table><p class="annotation">Модель ДЗ 1 использует допущения о человеко-часах. Длительность задачи включает ожидание и не заменяет эти измерения.</p><button class="linkbutton" id="open-economy">Открыть экономическую модель →</button>
+      </tbody></table><p class="annotation">Экономическая модель использует допущения о человеко-часах. Длительность задачи включает ожидание и не заменяет эти измерения.</p><button class="linkbutton" id="open-economy">Открыть экономическую модель</button>
     </section></div>
     <div class="grid2"><section class="box"><h2>Интервалы работы ролей</h2><p class="caption">От подготовки задания до приёма ответа. Ожидания включены; параллельные интервалы не суммируются в цикл.</p>${timeline(a.tasks)}</section>
-    <section class="box"><h2>Проверки по ходу работы</h2><p class="caption">Показаны все запуски, включая ожидаемый красный прогон</p>${checksTable(a.tasks)}</section></div>
-    <section class="box" style="margin-top:20px"><h2>Выбранные задачи</h2><p class="caption">Состояние каждой задачи и ссылка на исходные данные</p><div class="table-wrap"><table><thead><tr><th>Задача</th><th>Состояние</th><th>Последнее ревью</th><th>Данные</th></tr></thead><tbody>${a.tasks.map(t => `<tr><td>${esc(t.title)}<small>${esc(t.id)}</small></td><td>${badge(statusNames[t.status] || t.status, t.status === 'done' ? 'ok' : 'warn')}</td><td>${esc(t.reviews.at(-1)?.data.verdict || 'Нет данных')}</td><td>${sourceLink(t.sourcePath)}</td></tr>`).join('')}</tbody></table></div></section>`;
+    <section class="box"><h2>Проверки по ходу работы</h2><p class="caption">Все запуски, включая ожидаемые падения до реализации</p>${checksTable(a.tasks)}</section></div>
+    <section class="box" style="margin-top:20px"><h2>Выбранные задачи</h2><p class="caption">Состояние каждой задачи и ссылка на исходные данные</p><div class="table-wrap"><table><thead><tr><th>Задача</th><th>Состояние</th><th>Последнее ревью</th><th>Данные</th></tr></thead><tbody>${a.tasks.map(t => `<tr><td>${esc(taskTitle(t))}<small>${esc(t.id)}</small></td><td>${badge(statusNames[t.status] || t.status, t.status === 'done' ? 'ok' : 'warn')}</td><td>${esc(t.reviews.at(-1)?.data.verdict || 'Нет данных')}</td><td>${sourceLink(t.sourcePath)}</td></tr>`).join('')}</tbody></table></div></section>
+    ${comparisonTable()}`;
   $('open-incidents').onclick = () => setTab('incidents');
   $('open-economy').onclick = () => setTab('economy');
+}
+function comparisonTable() {
+  const rows = Object.entries(bundle.datasets).filter(([key]) => key !== 'drill').map(([, ds]) => {
+    const a = aggregate(ds.records);
+    return `<tr><td>${esc(ds.label)}<small>${ds.kind === 'simulated' ? 'Смоделированные данные' : 'Журнал системы'}</small></td><td class="right">${time(a.cycleSeconds)}</td><td class="right">${pct(a.firstPassRate)}</td><td class="right">${a.closedJobs}</td><td class="right">${rub(a.totalCostRub)}</td></tr>`;
+  });
+  return `<section class="box" style="margin-top:20px"><h2>Сравнение сценариев</h2><p class="caption">Все сценарии без фильтров дат. Модельные значения приведены для сравнения и не входят в фактическую статистику.</p><div class="table-wrap"><table><thead><tr><th>Сценарий и источник</th><th class="right">Цикл, мин:сек</th><th class="right">Первое ревью</th><th class="right">Задания</th><th class="right">Расходы</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></section>`;
 }
 function timeline(tasks) {
   const rows = tasks.flatMap(t => t.jobs.map(j => ({ ...j, task: t.id, start: (Date.parse(j.startedAt) - Date.parse(t.createdAt)) / 1000 })));
@@ -114,7 +125,7 @@ function renderIncidents() {
     ${card('M08', 'Сбои выпуска', `${a.failedReleases} / ${a.releases}`, pct(a.releaseFailureRate), 'Начатые незавершённые попытки не успешны', a.failedReleases ? 'alert' : 'neutral')}</div>
     <div class="grid2"><section class="box"><h2>Группы причин</h2><p class="caption">Один диагноз и замечание ревью считаются одним инцидентом качества</p><div class="table-wrap"><table><thead><tr><th>Ключ причины</th><th class="right">Случаи</th><th class="right">Открыто</th></tr></thead><tbody>
     ${a.reasonGroups.map(g => `<tr><td><span class="reason-key">${esc(g.key)}</span><small>${esc(g.tasks.join(', '))}</small></td><td class="right">${g.count} ${g.count >= 2 ? badge('Повтор', 'warn') : ''}</td><td class="right">${g.open}</td></tr>`).join('') || '<tr><td colspan="3">Причин в выбранных данных нет.</td></tr>'}</tbody></table></div></section>
-    <section class="box"><h2>Как разобрать сбой</h2><ol class="steps"><li>Найти задачу, время и роль в журнале.</li><li>Проверить ключ причины и предыдущие попытки. Если ошибка повторилась, разобраться с причиной перед следующим запуском.</li><li>Выбрать действие: исправить код, тесты, среду или уточнить требования.</li><li>После исправления повторить проверки и ревью той же версии. Записать, чем подтверждено исправление.</li></ol><p class="annotation">${$('dataset').value === 'observed' ? 'В ДЗ 2 ревью выявило зависимость теста от /tmp/opencode. После диагноза автор тестов использовал tmpdir(); повторные тесты и ревью прошли (pass). Роли выполнили задания без сбоев, замечание относилось к качеству теста.' : 'Учебный пример: два задания tester подряд не находят Chromium. Задача в состоянии direction ждёт решения о среде. Повторный запуск в той же среде не устранит причину.'}</p></section></div>
+    <section class="box"><h2>Как разобрать сбой</h2><ol class="steps"><li>Найти задачу, время и роль в журнале.</li><li>Проверить ключ причины и предыдущие попытки. Если ошибка повторилась, разобраться с причиной перед следующим запуском.</li><li>Выбрать действие: исправить код, тесты, среду или уточнить требования.</li><li>После исправления повторить проверки и ревью той же версии. Записать, чем подтверждено исправление.</li></ol><p class="annotation">${esc(a.tasks.map(t => t.annotations.incidentSummary).filter(Boolean).join(' ') || 'В сценарии блокировок два задания tester не находят Chromium. Задача ждёт решения о среде. Повторный запуск в той же среде не устранит причину.')}</p></section></div>
     <section class="box" style="margin-top:20px"><h2>Журнал инцидентов</h2><p class="caption">Фильтры роли и состояния меняют только журнал. Карточки относятся ко всем выбранным задачам.</p>
     <div class="log-filters"><label>Роль<select id="role-filter"><option value="">Все</option>${roles.map(r => `<option value="${esc(r)}" ${r === roleFilter ? 'selected' : ''}>${esc(roleNames[r] || r)}</option>`).join('')}</select></label>
     <label>Состояние<select id="issue-filter"><option value="">Все</option><option value="open" ${issueFilter === 'open' ? 'selected' : ''}>Открытые</option><option value="resolved" ${issueFilter === 'resolved' ? 'selected' : ''}>Закрытые</option></select></label><button class="button subtle" id="download-log">Скачать журнал JSON</button></div>
@@ -136,7 +147,7 @@ function renderEconomy() {
   if (!econInputs) econInputs = { demand: model.demand_packages_per_month, hours: scenarios.base.human_hours_per_accepted_package, cost: scenarios.base.agent_cost_per_accepted_package_rub, price: model.accepted_package_price_rub };
   const names = { conservative: 'Консервативный', base: 'Базовый', optimistic: 'Оптимистичный' };
   $('economy').innerHTML = `
-    <div class="notice warning">${badge('ПРОГНОЗ', 'warn')}<div><strong>Учебная модель ДЗ 1. Реальная прибыль по прогону ДЗ 2 неизвестна.</strong><br>Часы, спрос, цена и расходы здесь заданы как допущения. Технический результат не подтверждает дополнительные продажи.</div></div>
+    <div class="notice warning">${badge('Прогноз', 'warn')}<div><strong>Экономический эффект при заданных условиях.</strong><br>Часы, спрос, цена и расходы заданы как допущения. Фактическая прибыль пока не измерена.</div></div>
     <div class="section-heading"><h2>Прогноз по выбранным параметрам</h2><span>Стабильный месяц и первые 12 месяцев · ₽</span></div>
     <section class="box"><h2>Параметры сценария</h2><p class="caption">Спрос и цена меняются одновременно в AS-IS и TO-BE. Зарплатный бюджет сохраняется.</p>
     <div class="scenario-buttons">${Object.entries(names).map(([k, v]) => `<button data-scenario="${k}" class="${econScenario === k ? 'selected' : ''}">${v}</button>`).join('')}<button id="no-demand">Без роста спроса</button><button id="reset-economy">Сбросить параметры</button></div>
@@ -144,10 +155,10 @@ function renderEconomy() {
       ${slider('demand', 'Спрос, ПСП/мес.', 0, 80, 1, econInputs.demand)}
       ${slider('hours', 'Труд TO-BE, чел.-ч/ПСП', 4, 40, 1, econInputs.hours)}
       ${slider('cost', 'Агенты, ₽/ПСП', 0, 20000, 500, econInputs.cost)}
-      <div><label class="slider-label" for="econ-price">Цена в обеих моделях, ₽/ПСП</label><input id="econ-price" type="number" min="0" max="1000000" step="1000" value="${econInputs.price}"><p class="footer-note">База ДЗ 1: 100 000 ₽</p></div>
+      <div><label class="slider-label" for="econ-price">Цена в обеих моделях, ₽/ПСП</label><input id="econ-price" type="number" min="0" max="1000000" step="1000" value="${econInputs.price}"><p class="footer-note">Исходная цена: 100 000 ₽</p></div>
     </div></section>
     <div id="economic-results"></div>
-    <details class="box detail"><summary>Все исходные параметры и границы расчёта</summary><p>Источник: <a href="sources/hw1/06_metrics_and_economics.md" target="_blank">экономическая гипотеза ДЗ 1</a>. <a href="sources/hw1/economics_results.json" target="_blank">Исходные значения JSON</a>.</p><div class="table-wrap"><table><thead><tr><th>Параметр модели</th><th class="right">Значение</th></tr></thead><tbody>${Object.entries(model).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="right">${num(v)}</td></tr>`).join('')}</tbody></table></div><p>7 сотрудников; 160 оплачиваемых часов на человека; 280 общих часов в месяц. Сопровождение занимает 40 часов, освоение в первом месяце ещё 80. Их зарплата уже учтена. Внедрение: 600 000 ₽. Налоги, сроки оплаты и прочие расходы компании за границами модели.</p></details>`;
+    <details class="box detail"><summary>Все исходные параметры и границы расчёта</summary><p>Источник: <a href="docs/business-metrics.md" target="_blank">описание бизнес-метрик</a>. <a href="sources/hw1/economics_results.json" target="_blank">Исходные значения JSON</a>.</p><div class="table-wrap"><table><thead><tr><th>Параметр модели</th><th class="right">Значение</th></tr></thead><tbody>${Object.entries(model).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="right">${num(v)}</td></tr>`).join('')}</tbody></table></div><p>7 сотрудников; 160 оплачиваемых часов на человека; 280 общих часов в месяц. Сопровождение занимает 40 часов, освоение в первом месяце ещё 80. Их зарплата уже учтена. Внедрение: 600 000 ₽. Налоги, сроки оплаты и прочие расходы компании за границами модели.</p></details>`;
   for (const id of ['demand', 'hours', 'cost', 'price']) $(`econ-${id}`).oninput = e => {
     if (!e.target.checkValidity() || e.target.value === '') {
       $('economic-results').innerHTML = '<div class="notice danger">Введите корректные неотрицательные параметры.</div>'; return;
@@ -183,7 +194,7 @@ function renderEconomicResults() {
       ${card('E03', 'Дополнительный результат / мес.', `${e.delta > 0 ? '+' : ''}${rub(e.delta)}`, 'TO-BE минус AS-IS · прогноз', e.delta >= 0 ? 'Результат TO-BE не ниже AS-IS' : 'Результат TO-BE ниже AS-IS', e.delta >= 0 ? 'good' : 'alert')}
       ${card('E02', 'Себестоимость TO-BE', rub(after.unitCost), `AS-IS: ${rub(before.unitCost)}`, 'Полная операционная стоимость / принятый объём', 'neutral')}
       ${card('E06', 'Дополнительный эффект за год', rub(e.net), 'После внедрения и дополнительных расходов', 'Первый месяц учитывает 80 часов освоения', e.net >= 0 ? 'good' : 'alert')}
-      ${card('E06', 'ROI дополнительных затрат', pct(e.roi), 'Горизонт 12 месяцев · учебная модель', 'В знаменателе внедрение и рост операционных расходов', e.roi !== null && e.roi >= 0 ? 'good' : 'alert')}
+      ${card('E06', 'ROI дополнительных затрат', pct(e.roi), 'Прогноз на 12 месяцев', 'В знаменателе внедрение и рост операционных расходов', e.roi !== null && e.roi >= 0 ? 'good' : 'alert')}
     </div>
     <div class="notice ${e.attainable ? 'success' : 'warning'}" style="margin-top:18px"><div><strong>${e.breakEven === null ? 'Цена пакета не превышает переменные расходы на него.' : `Чтобы сравняться с AS-IS, нужно ${e.breakEven} ПСП в стабильный месяц.`}</strong><br>Мощность TO-BE: ${after.capacity} ПСП. Спрос: ${model.demand_packages_per_month} ПСП. ${e.attainable ? 'При этих параметрах спроса и мощности достаточно для достижения порога.' : 'При текущих параметрах порог недостижим.'} Возврат разовых расходов в этот порог не входит.</div></div>
     <div class="grid2"><section class="box"><h2>AS-IS и TO-BE</h2><p class="caption">Один стабильный месяц · все значения прогнозные</p><div class="table-wrap"><table class="ledger"><thead><tr><th>Показатель</th><th class="right">AS-IS</th><th class="right">TO-BE</th></tr></thead><tbody>${compareRows.map(([id, title, a, b, format]) => `<tr><td>${esc(title)}<small>${id}</small></td><td class="right">${id === 'E05' ? 'В подписках' : format(a)}</td><td class="right">${format(b)}</td></tr>`).join('')}
@@ -191,7 +202,7 @@ function renderEconomicResults() {
       <tr><td>Операционные расходы, ₽/мес.</td><td class="right">${rub(before.cost)}</td><td class="right">${rub(after.cost)}</td></tr></tbody></table></div>
       <p class="footer-note">Переменная стоимость TO-BE уже включает неудачные попытки. В AS-IS LLM входят в фиксированные подписки.</p></section>
     <section class="box"><h2>Как спрос меняет эффект</h2><p class="caption">Дополнительный операционный результат, млн ₽/мес. · прочие выбранные параметры постоянны</p>${sensitivity(model, scenario)}<p class="footer-note">Обе модели ограничены одинаковым спросом. Линия пересекает ноль, когда дополнительные продажи покрывают дополнительные расходы.</p></section></div>
-    <section class="box" style="margin-top:20px"><h2>Из чего складывается годовой эффект</h2><div class="table-wrap"><table><thead><tr><th>Дополнительная выручка</th><th>Дополнительные операционные расходы</th><th>Разовые расходы</th><th>Итог</th></tr></thead><tbody><tr><td>${rub(e.deltaRevenue)}</td><td>${rub(e.deltaCosts)}</td><td>${rub(e.investment)}</td><td>${rub(e.net)}</td></tr></tbody></table></div><p class="annotation">Фактические E01-E06 по ДЗ 2 не рассчитаны: нет реальной коммерческой приёмки, учёта человеческого времени и биллинга. 25 минут технического прогона нельзя подставить вместо 16 человеко-часов.</p></section>`;
+    <section class="box" style="margin-top:20px"><h2>Из чего складывается годовой эффект</h2><div class="table-wrap"><table><thead><tr><th>Дополнительная выручка</th><th>Дополнительные операционные расходы</th><th>Разовые расходы</th><th>Итог</th></tr></thead><tbody><tr><td>${rub(e.deltaRevenue)}</td><td>${rub(e.deltaCosts)}</td><td>${rub(e.investment)}</td><td>${rub(e.net)}</td></tr></tbody></table></div><p class="annotation">Для фактического расчёта нужны коммерческие приёмки, учёт человеческого времени и биллинг. Календарная длительность задачи включает ожидание и не заменяет человеко-часы.</p></section>`;
 }
 function sensitivity(model, scenario) {
   const points = Array.from({ length: 81 }, (_, demand) => economics({ ...model, demand_packages_per_month: demand }, scenario).delta / 1e6);
@@ -207,14 +218,14 @@ function sensitivity(model, scenario) {
     ${[0, 20, 40, 60, 80].map(n => `<text x="${x(n)}" y="235" text-anchor="middle">${n}</text>`).join('')}<text x="270" y="255" text-anchor="middle">Спрос, ПСП/месяц</text></svg>`;
 }
 function renderMethod() {
-  const sourceNames = { observed: 'Наблюдение ДЗ 2', drill: 'Смоделированный журнал' };
+  const sourceNames = Object.fromEntries(Object.entries(bundle.datasets).map(([key, ds]) => [key, ds.label]));
   $('method').innerHTML = `
     <div class="notice"><div><strong>Метрики помогают оценить завершение задач, качество результата и затраты.</strong><br>Задачи отбираются по дате создания в UTC. В расчёт входят все их события до последнего снимка. Экономический прогноз рассчитан на стабильный месяц и первые 12 месяцев после запуска.</div></div>
-    <div class="grid2"><section class="box"><h2>Источники и обновление</h2><p class="caption">Снимки хранятся вместе с расчётами</p><ol class="steps"><li>Экспортировать завершённую или текущую задачу инструментом ДЗ 2.</li><li>Выполнить <code>npm run import -- /путь/к/экспорту</code>. Импорт проверяет схему и фиксирует SHA-256 исходных файлов.</li><li>Указать подтверждённые исключения и закрытие инцидентов в <code>sources/annotations.json</code>.</li><li>Запустить тесты и сборку. При push CI повторяет проверки и публикует снимок на Pages.</li><li>Кнопка «Обновить» загружает опубликованный снимок. Фонового подключения к живым агентам здесь нет.</li></ol>
-    <div class="filelinks"><a href="https://github.com/doesitworkornot/opencode_bp_metrics/blob/main/docs/business-metrics.md" target="_blank">Паспорта метрик ↗</a><a href="sources/rubric.json" target="_blank">Критерии ДЗ 3</a><a href="data/calculated.json" target="_blank">Расчёты JSON</a></div></section>
-    <section class="box"><h2>Пропуски и ограничения</h2><ul class="steps"><li>Синтетические решения не считаются коммерческой приёмкой.</li><li>Неизвестные расходы остаются null. Нулевой знаменатель даёт «Нет данных».</li><li>Задания pending не входят в долю сбоев. Прерванные входят.</li><li>Ожидаемый красный прогон исключается из доли падений по явной аннотации.</li><li>Повторные события учитываются один раз; новые снимки одной задачи не увеличивают выпуск. Ошибочная хронология блокирует сборку.</li><li>Одного прогона недостаточно для оценки устойчивости. Сопоставимых данных за предыдущий период нет.</li><li>Пороги 30 минут, 80% первого ревью и 10% сбоев заданы для учебных оповещений. Их нужно уточнить по результатам пилота.</li></ul></section></div>
+    <div class="grid2"><section class="box"><h2>Источники и обновление</h2><p class="caption">Снимки хранятся вместе с расчётами</p><ol class="steps"><li>Экспортировать завершённую или текущую задачу из агентной системы.</li><li>Выполнить <code>npm run import -- /путь/к/экспорту</code>. Импорт проверяет схему и фиксирует SHA-256 исходных файлов.</li><li>Указать подтверждённые исключения и закрытие инцидентов в <code>sources/annotations.json</code>.</li><li>Запустить тесты и сборку. При push CI повторяет проверки и публикует снимок на Pages.</li><li>Кнопка «Обновить» загружает опубликованный снимок. Фонового подключения к живым агентам здесь нет.</li></ol>
+    <div class="filelinks"><a href="https://github.com/doesitworkornot/opencode_bp_metrics/blob/main/docs/business-metrics.md" target="_blank">Бизнес-метрики</a><a href="sources/rubric.json" target="_blank">Критерии оценки</a><a href="data/calculated.json" target="_blank">Расчёты JSON</a></div></section>
+    <section class="box"><h2>Пропуски и ограничения</h2><ul class="steps"><li>Синтетические решения не считаются коммерческой приёмкой.</li><li>Неизвестные расходы остаются null. Нулевой знаменатель даёт «Нет данных».</li><li>Задания pending не входят в долю сбоев. Прерванные входят.</li><li>Ожидаемые падения до реализации исключаются из доли по явной аннотации.</li><li>Повторные события учитываются один раз; новые снимки одной задачи не увеличивают выпуск. Ошибочная хронология блокирует сборку.</li><li>Наблюдение из журнала системы и смоделированные сценарии рассчитываются отдельно. Сопоставимых фактических данных за предыдущий период нет.</li><li>Пороги 30 минут, 80% первого ревью и 10% сбоев предварительные. Их нужно уточнить по результатам работы.</li></ul></section></div>
     <section class="box" style="margin-top:20px"><h2>Паспорта операционных метрик</h2><div class="methods">${metrics.map(m => `<article class="method-card" id="${m.id}"><h3>${m.id}. ${m.title}</h3><p class="formula">${esc(m.formula)}</p><p>${esc(m.meaning)}</p><p><strong>Единицы:</strong> ${esc(m.unit)}. <strong>Источник:</strong> <code>${esc(m.source)}</code>.</p><p><strong>Сравнение:</strong> ${esc(m.target)}.</p></article>`).join('')}</div></section>
-    <section class="box" style="margin-top:20px"><h2>Паспорта экономических метрик</h2><p class="caption">Источник всех E-метрик: допущения и модель ДЗ 1. В реальном пилоте понадобятся реестр приёмки, активное время и биллинг.</p><div class="methods">${economicMetrics.map(m => `<article class="method-card" id="${m.id}"><h3>${m.id}. ${m.title} · ${m.unit}</h3><p class="formula">${esc(m.formula)}</p><p>${esc(m.why)}</p><p>Сравнение: AS-IS при том же спросе и цене; для E06 нулевой дополнительный эффект.</p></article>`).join('')}</div></section>
+    <section class="box" style="margin-top:20px"><h2>Паспорта экономических метрик</h2><p class="caption">Источник E-метрик: допущения экономической модели. Для фактического расчёта нужны реестр приёмки, активное время и биллинг.</p><div class="methods">${economicMetrics.map(m => `<article class="method-card" id="${m.id}"><h3>${m.id}. ${m.title} · ${m.unit}</h3><p class="formula">${esc(m.formula)}</p><p>${esc(m.why)}</p><p>Сравнение: AS-IS при том же спросе и цене; для E06 нулевой дополнительный эффект.</p></article>`).join('')}</div></section>
     <section class="box" style="margin-top:20px"><h2>Происхождение данных</h2><p>Сборка: ${date(bundle.builtAt)} UTC.</p>${Object.entries(bundle.datasets).map(([key, ds]) => `<p><strong>${sourceNames[key]}:</strong> ${esc(ds.note)} Задач: ${ds.records.length}. Последнее событие: ${date(ds.records.map(r => r.state.updatedAt).sort().at(-1))} UTC.</p>`).join('')}
     ${bundle.manifests.map(m => `<details class="detail"><summary>${esc(m.id)} · файлы и SHA-256</summary><pre>${esc(JSON.stringify(m, null, 2))}</pre></details>`).join('')}
     </section>`;
@@ -226,9 +237,6 @@ async function load(initial = false) {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     bundle = await response.json();
     if (bundle.version !== 1) throw new Error('Неизвестная версия данных');
-    const latest = bundle.datasets.observed.records.map(r => r.state.updatedAt).sort().at(-1);
-    const old = latest && Date.now() - Date.parse(latest) > 7 * 86400000;
-    $('freshness').innerHTML = `<strong><span class="dot"></span>${old ? 'Архивный снимок' : 'Снимок данных'}</strong>События: ${date(latest)} UTC<br>Сборка: ${date(bundle.builtAt)} UTC`;
     $('error').hidden = true;
     if (initial) setDataset(); else render();
     if (activeTab === 'method') renderMethod();

@@ -4,19 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#183c42">
-  <meta name="description" content="ДЗ 3: бизнес-метрики агентной разработки. Данные технического прогона OpenCode, мониторинг сбоев и экономическая модель.">
+  <meta name="description" content="Бизнес-метрики агентной разработки. Результаты задач, мониторинг сбоев и экономическая модель.">
   <title>Агентная разработка · Метрики процесса</title>
   <link rel="stylesheet" href="src/style.css">
+  <link rel="stylesheet" href="src/typography.css">
 </head>
 <body>
   <a class="skip" href="#content">Перейти к показателям</a>
   <header class="topbar">
-    <a class="brand" href="./"><span class="mark">bp<span>_</span></span><span>Автоматизация разработки<small>Учебный проект · ДЗ 3</small></span></a>
+    <a class="brand" href="./"><span class="mark">bp<span>_</span></span><span>Автоматизация разработки<small>Результаты и экономика</small></span></a>
     <div class="toplinks"><a href="https://github.com/doesitworkornot/opencode_bp_metrics/blob/main/docs/business-metrics.md" target="_blank" rel="noopener">Описание метрик ↗</a><a href="https://github.com/doesitworkornot/opencode_bp_metrics" target="_blank" rel="noopener">Репозиторий ↗</a></div>
   </header>
   <main id="content">
     <section class="intro">
-      <div><p class="eyebrow">ОТ ЗАПРОСА ДО ПРИЁМКИ</p><h1>Метрики агентной разработки</h1><p class="lead">Результаты технического прогона ДЗ 2 и расчёт возможного экономического эффекта по модели ДЗ 1.</p></div>
+      <div><h1>Метрики агентной разработки</h1><p class="lead">Сроки, качество и затраты по задачам. Прогноз экономического эффекта при разном спросе и трудоёмкости.</p></div>
       <div class="freshness" id="freshness">Загрузка данных…</div>
     </section>
     <nav class="tabs" aria-label="Разделы дашборда">
@@ -26,7 +27,7 @@
       <button class="tab" data-tab="method">Методика и данные</button>
     </nav>
     <section id="filters" class="filters" aria-label="Фильтры выборки">
-      <label class="dataset-label">Источник<select id="dataset"><option value="observed">Прогон ДЗ 2</option><option value="drill">Учебные сбои · симуляция</option></select></label>
+      <label class="dataset-label">Сценарий<select id="dataset"><option value="observed">01 · Отмена встречи</option><option value="reschedule">02 · Перенос встречи</option><option value="reminder">03 · Напоминание о встрече</option><option value="drill">Инциденты и блокировки</option></select></label>
       <label>Созданы с · UTC<input type="date" id="from"></label>
       <label>По · UTC<input type="date" id="to"></label>
       <label class="task-filter">Задача<select id="task"><option value="">Все задачи</option></select></label>
@@ -42,7 +43,7 @@
     <section id="method" class="panel" hidden></section>
     <noscript><p class="notice danger">Для интерактивного дашборда нужен JavaScript. <a href="docs/business-metrics.md">Описание метрик</a> и <a href="data/calculated.json">расчёты в JSON</a> доступны без него.</p></noscript>
   </main>
-  <footer><span>ДЗ 3 · Учебные данные</span><span>Все отметки времени: UTC · <a href="data/metrics.csv" download>Расчёты CSV</a> · <a href="data/calculated.json" target="_blank">JSON</a></span></footer>
+  <footer><span>Метрики агентной разработки</span><span>Все отметки времени: UTC · <a href="data/metrics.csv" download>Расчёты CSV</a> · <a href="data/calculated.json" target="_blank">JSON</a></span></footer>
   <script type="module" src="src/app.mjs"></script>
 </body>
 </html>

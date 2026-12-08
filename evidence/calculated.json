@@ -41,6 +41,48 @@
     "handoffSeconds": null,
     "decisions": 0
   },
+  "reschedule": {
+    "tasks": 1,
+    "done": 1,
+    "completionRate": 1,
+    "cycleSeconds": 1080,
+    "firstPassRate": 1,
+    "jobFailureRate": 0,
+    "failedJobs": 0,
+    "closedJobs": 5,
+    "checkFailureRate": 0,
+    "checks": 2,
+    "expectedRed": 1,
+    "repeatedReasons": 0,
+    "attentionTasks": 0,
+    "releaseFailureRate": 0,
+    "costCoverage": 1,
+    "totalCostRub": 115,
+    "businessAccepted": 0,
+    "handoffSeconds": null,
+    "decisions": 0
+  },
+  "reminder": {
+    "tasks": 1,
+    "done": 1,
+    "completionRate": 1,
+    "cycleSeconds": 2520,
+    "firstPassRate": 0,
+    "jobFailureRate": 0,
+    "failedJobs": 0,
+    "closedJobs": 8,
+    "checkFailureRate": 0,
+    "checks": 3,
+    "expectedRed": 1,
+    "repeatedReasons": 0,
+    "attentionTasks": 0,
+    "releaseFailureRate": 0,
+    "costCoverage": 1,
+    "totalCostRub": 260,
+    "businessAccepted": 0,
+    "handoffSeconds": null,
+    "decisions": 0
+  },
   "forecast": {
     "conservative": {
       "before": {

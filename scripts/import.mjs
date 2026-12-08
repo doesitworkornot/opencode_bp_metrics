@@ -27,7 +27,7 @@ try { sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: source,
 const manifest = {
   id: state.id, importedAt: new Date().toISOString(), observedAt: state.updatedAt,
   sourceRepository: sourceRevision ? 'https://github.com/doesitworkornot/opencode_bp_automation' : null,
-  sourceRevision, note: `Экспорт задачи ДЗ 2; purpose=${state.purpose}.`, files: []
+  sourceRevision, note: `Экспорт задачи; purpose=${state.purpose}.`, files: []
 };
 for (const name of files) {
   const buffer = readFileSync(join(source, name)), destination = join(target, name);

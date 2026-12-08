@@ -5,7 +5,7 @@ export function drillRecords() {
     id, role, status, startedAt: time(start), finishedAt: time(end), usage: null, ...extra
   });
   const base = (id, title, status) => ({
-    id, title, purpose: 'technical', owner: 'Учебный руководитель', status,
+    id, title, purpose: 'technical', owner: 'Координатор', status,
     createdAt: time('10:00'), updatedAt: time('10:30'), decisions: [], checks: [],
     jobs: [], events: [], requirementsVersion: 1
   });

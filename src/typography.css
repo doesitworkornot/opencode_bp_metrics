@@ -1,0 +1,88 @@
+/* Общая шкала размеров для чтения показателей и пояснений. */
+:root{
+  --type-body:1.0625rem;
+  --type-content:1rem;
+  --type-meta:.875rem;
+  --type-caption:.8125rem;
+  --type-section:1.4375rem;
+  --type-heading:1.3125rem;
+  --type-value:2.375rem;
+  --type-secondary:2rem;
+}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:var(--type-body)}
+h1{font-size:clamp(32px,3vw,42px)}
+.brand{font-size:var(--type-body)}
+.brand small,.metric .id,.role-pill,.snapshot-label,.scrollhint{font-size:var(--type-caption)}
+.toplinks,.freshness,.filter-note,.section-heading span,.box .caption,
+.focus-row small,.timeline-row,.timeline-value,.axis,td small,.detail pre,
+.log-filters label,.reason-key,.range-ends,.legend,.footer-note,footer{font-size:var(--type-meta)}
+.lead,.tab,select,input[type=date],input[type=number],.button,.notice,
+.metric .label,.focus-row p,.linkbutton,table,.detail summary,.detail p,
+.detail li,.annotation,.slider-label,.method-card p,.steps,.filelinks{font-size:var(--type-content)}
+.filters label,.badge,.tab span:not(:empty),th,.scenario-buttons button,
+.metric .sub,.metric .target,.timeline-row small{font-size:var(--type-meta)}
+.section-heading h2{font-size:var(--type-section)}
+.box h2,.box h3,.method-card h3{font-size:var(--type-heading)}
+.metric .value{font-size:var(--type-value)}
+.minor-cards .value,.money-cards .metric .value{font-size:var(--type-secondary)}
+.slider-label output{font-size:19px}
+.chart text{font-size:14px}
+.filters label,.intro>div,.brand{min-width:0}
+.dataset-label{flex:1.6;min-width:280px}
+.task-filter{min-width:240px}
+.metric .label{align-items:flex-start}
+.metric .id{flex-shrink:0;color:var(--muted)}
+.metric .sub,.metric .target,.method-card{overflow-wrap:anywhere}
+.button,select,input[type=date],input[type=number]{min-height:44px}
+.timeline-row{grid-template-columns:125px minmax(0,1fr) 62px}
+.axis{margin-left:134px;margin-right:62px}
+.timeline-row small{overflow-wrap:anywhere}
+.freshness{min-width:240px}
+.notice{flex-wrap:wrap}
+.section-heading{align-items:flex-start}
+h1,h2,h3{text-wrap:balance}
+p,li{text-wrap:pretty}
+.lead,.method-card p,.detail p,.annotation{max-width:65ch}
+.box,.metric{box-shadow:none;border-radius:6px}
+.metric.good,.metric.alert,.metric.neutral{border-top-width:1px;padding-top:19px}
+.metric.good{border-color:var(--line)}
+.metric.alert{border-color:#d6b77d;background:#fffdf7}
+.metric.neutral{border-color:var(--line)}
+.minor-cards .metric{background:transparent}
+.annotation{border-left:0;padding-left:0}
+::selection{background:#c9e6d9;color:var(--ink)}
+input{caret-color:var(--green)}
+a{text-underline-offset:.2em}
+*{scrollbar-color:#9caca7 var(--bg)}
+@media(max-width:1100px){
+  .cards,.minor-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .intro{flex-wrap:wrap}
+}
+@media(max-width:620px){
+  .topbar{flex-wrap:wrap;gap:14px}
+  .toplinks{flex-direction:row;gap:18px;flex-wrap:wrap}
+  .brand{font-size:17px}
+  .brand small{font-size:13px}
+  .cards,.minor-cards{grid-template-columns:1fr}
+  .metric{padding:20px}
+  .metric .label{font-size:16px}
+  .metric .value{font-size:36px}
+  .minor-cards .value{font-size:var(--type-secondary)}
+  .money-cards .metric .value{font-size:32px}
+  .metric .target{font-size:14px}
+  .lead,.tab,.notice,.annotation,table{font-size:16px}
+  .freshness{font-size:14px}
+  .section-heading{flex-direction:column;gap:6px}
+  .section-heading h2{font-size:23px}
+  .section-heading span{font-size:14px;text-align:left}
+  .timeline-row{grid-template-columns:100px minmax(0,1fr) 54px;font-size:14px}
+  .axis{margin-left:106px;margin-right:54px}
+  .chart text{font-size:19px}
+  .notice{display:block}
+  .notice>.badge{margin-bottom:8px}
+}
+@media(max-width:380px){
+  .timeline-row{grid-template-columns:minmax(0,1fr) 54px}
+  .timeline-row>div:first-child{grid-column:1 / -1}
+  .axis{margin-left:0;margin-right:54px}
+}

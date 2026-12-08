@@ -21,8 +21,18 @@ try {
   assert.match(await page.locator('#process').innerText(), /Нет данных/);
   mkdirSync(resolve(root, 'evidence'), { recursive: true });
   await page.screenshot({ path: resolve(root, 'evidence/dashboard-desktop.png'), fullPage: true });
+  for (const [dataset, cycle, cost] of [['reschedule', '18:00', '115'], ['reminder', '42:00', '260']]) {
+    await page.selectOption('#dataset', dataset);
+    assert.match(await page.locator('#notice').innerText(), /Сценарные данные/);
+    assert.ok((await page.locator('#process').innerText()).includes(cycle));
+    assert.ok((await page.locator('#process').innerText()).includes(cost));
+    const source = page.locator('#process a[href^="sources/scenario-"]').first();
+    assert.equal((await page.request.get(new URL(await source.getAttribute('href'), page.url()).href)).status(), 200);
+  }
+  await page.click('[data-tab="incidents"]');
+  assert.match(await page.locator('#incidents').innerText(), /notification:duplicate-delivery/);
   await page.selectOption('#dataset', 'drill');
-  assert.match(await page.locator('#notice').innerText(), /СИМУЛЯЦИЯ/);
+  assert.match(await page.locator('#notice').innerText(), /Сценарные данные/);
   await page.click('[data-tab="incidents"]');
   assert.match(await page.locator('#incidents').innerText(), /42,9%/);
   assert.equal(await page.locator('#incidents details.detail').count(), 6);
@@ -50,9 +60,23 @@ try {
   await page.click('[data-tab="process"]');
   await page.selectOption('#dataset', 'observed');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Мобильный экран имеет горизонтальный скролл страницы');
+  assert.ok(await page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize) >= 17));
+  for (const tab of ['process', 'incidents', 'economy', 'method']) {
+    await page.click(`[data-tab="${tab}"]`);
+    assert.doesNotMatch(await page.locator('body').innerText(), /ДЗ\s*3|учебный проект|тестовый прогон/i);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `Горизонтальный скролл: ${tab}`);
+  }
+  await page.click('[data-tab="process"]');
   await page.screenshot({ path: resolve(root, 'evidence/dashboard-mobile.png'), fullPage: true });
+  for (const width of [320, 720]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const tab of ['process', 'incidents', 'economy', 'method']) {
+      await page.click(`[data-tab="${tab}"]`);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `Ширина ${width}, раздел ${tab}`);
+    }
+  }
   assert.deepEqual(errors, []);
-  const note = `Браузер Chromium: обзор, выбор источника, инциденты и фильтры, пустой период, экономика базового и отрицательного сценария, нулевой спрос, методика, мобильный экран. Ошибок JS: ${errors.length}.\n`;
+  const note = `Браузер Chromium: три сценария и их источники, инциденты и фильтры, пустой период, экономика базового и отрицательного сценария, нулевой спрос, методика. Ширины экрана: 320, 390, 720 и 1440 px. Ошибок JS: ${errors.length}.\n`;
   writeFileSync(resolve(root, 'evidence/browser-check.txt'), note);
   console.log(note);
 } finally {

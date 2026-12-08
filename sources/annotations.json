@@ -1,0 +1,9 @@
+{
+  "task-3a24a4f7": {
+    "expectedRedChecks": ["2026-12-02T08:36:58.499Z"],
+    "redReason": "Первый test-прогон до реализации: 3 из 20 пройдены, 17 выявили отсутствие отмены. Подтверждение: checks.output и evidence/harness/README.md в ДЗ 2.",
+    "resolvedDiagnoses": ["job-bf88bd43"],
+    "resolutionEvidence": "26-tester.json: tmpdir(); 31-reviewer.json: pass на 119fb22f7eb85501b327910ece8ba4b89eed3d32; повторные checks passed.",
+    "nextAction": "Технический прогон завершён. Для оценки бизнес-эффекта нужны реальные принятые пакеты, учёт человеческого времени и биллинг."
+  }
+}

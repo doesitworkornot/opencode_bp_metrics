@@ -1,0 +1,311 @@
+{
+  "status": "educational_forecast_not_observed_results",
+  "currency": "RUB",
+  "input_source": "00_scope_and_assumptions.md; synthetic assumptions",
+  "model_assumptions": {
+    "developers": 7,
+    "paid_hours_per_person": 160,
+    "employer_cost_per_person_rub": 300000,
+    "shared_overhead_hours": 280,
+    "baseline_hours_per_accepted_package": 28,
+    "shared_infrastructure_rub": 70000,
+    "baseline_llm_subscriptions_rub": 35000,
+    "future_platform_fixed_rub": 45000,
+    "future_maintenance_hours": 40,
+    "first_month_onboarding_hours": 80,
+    "accepted_package_price_rub": 100000,
+    "demand_packages_per_month": 45,
+    "integration_setup_rub": 400000,
+    "external_training_rub": 100000,
+    "context_and_validation_setup_rub": 100000,
+    "months": 12
+  },
+  "baseline_month": {
+    "available_delivery_hours": 840,
+    "human_hours_per_accepted_package": 28,
+    "technical_capacity_packages": 30,
+    "accepted_packages": 30,
+    "delivery_hours_used": 840,
+    "delivery_hours_unused": 0,
+    "fixed_operating_cost_rub": 2205000,
+    "variable_agent_cost_rub": 0,
+    "operating_cost_rub": 2205000,
+    "revenue_rub": 3000000,
+    "operating_result_rub": 795000,
+    "cost_per_accepted_package_rub": 73500.0
+  },
+  "scenarios": {
+    "conservative": {
+      "assumptions": {
+        "name": "conservative",
+        "human_hours_per_accepted_package": 22,
+        "agent_cost_per_accepted_package_rub": 4000
+      },
+      "steady_month": {
+        "available_delivery_hours": 800,
+        "human_hours_per_accepted_package": 22,
+        "technical_capacity_packages": 36,
+        "accepted_packages": 36,
+        "delivery_hours_used": 792,
+        "delivery_hours_unused": 8,
+        "fixed_operating_cost_rub": 2215000,
+        "variable_agent_cost_rub": 144000,
+        "operating_cost_rub": 2359000,
+        "revenue_rub": 3600000,
+        "operating_result_rub": 1241000,
+        "cost_per_accepted_package_rub": 65527.78
+      },
+      "first_month": {
+        "available_delivery_hours": 720,
+        "human_hours_per_accepted_package": 22,
+        "technical_capacity_packages": 32,
+        "accepted_packages": 32,
+        "delivery_hours_used": 704,
+        "delivery_hours_unused": 16,
+        "fixed_operating_cost_rub": 2215000,
+        "variable_agent_cost_rub": 128000,
+        "operating_cost_rub": 2343000,
+        "revenue_rub": 3200000,
+        "operating_result_rub": 857000,
+        "cost_per_accepted_package_rub": 73218.75
+      },
+      "monthly_operating_result_delta_rub": 446000,
+      "first_month_operating_result_delta_rub": 62000,
+      "annual": {
+        "months": 12,
+        "accepted_packages": 428,
+        "additional_revenue_rub": 6800000,
+        "additional_operating_cost_rub": 1832000,
+        "implementation_rub": 600000,
+        "total_additional_outlays_rub": 2432000,
+        "net_effect_rub": 4368000,
+        "roi_percent": 179.61
+      },
+      "payback_months_from_operation_linear_estimate": 2.21,
+      "required_accepted_packages_to_match_baseline_operating_result": 32,
+      "required_volume_within_technical_capacity": true
+    },
+    "base": {
+      "assumptions": {
+        "name": "base",
+        "human_hours_per_accepted_package": 16,
+        "agent_cost_per_accepted_package_rub": 3000
+      },
+      "steady_month": {
+        "available_delivery_hours": 800,
+        "human_hours_per_accepted_package": 16,
+        "technical_capacity_packages": 50,
+        "accepted_packages": 45,
+        "delivery_hours_used": 720,
+        "delivery_hours_unused": 80,
+        "fixed_operating_cost_rub": 2215000,
+        "variable_agent_cost_rub": 135000,
+        "operating_cost_rub": 2350000,
+        "revenue_rub": 4500000,
+        "operating_result_rub": 2150000,
+        "cost_per_accepted_package_rub": 52222.22
+      },
+      "first_month": {
+        "available_delivery_hours": 720,
+        "human_hours_per_accepted_package": 16,
+        "technical_capacity_packages": 45,
+        "accepted_packages": 45,
+        "delivery_hours_used": 720,
+        "delivery_hours_unused": 0,
+        "fixed_operating_cost_rub": 2215000,
+        "variable_agent_cost_rub": 135000,
+        "operating_cost_rub": 2350000,
+        "revenue_rub": 4500000,
+        "operating_result_rub": 2150000,
+        "cost_per_accepted_package_rub": 52222.22
+      },
+      "monthly_operating_result_delta_rub": 1355000,
+      "first_month_operating_result_delta_rub": 1355000,
+      "annual": {
+        "months": 12,
+        "accepted_packages": 540,
+        "additional_revenue_rub": 18000000,
+        "additional_operating_cost_rub": 1740000,
+        "implementation_rub": 600000,
+        "total_additional_outlays_rub": 2340000,
+        "net_effect_rub": 15660000,
+        "roi_percent": 669.23
+      },
+      "payback_months_from_operation_linear_estimate": 0.44,
+      "required_accepted_packages_to_match_baseline_operating_result": 32,
+      "required_volume_within_technical_capacity": true
+    },
+    "optimistic": {
+      "assumptions": {
+        "name": "optimistic",
+        "human_hours_per_accepted_package": 12,
+        "agent_cost_per_accepted_package_rub": 2500
+      },
+      "steady_month": {
+        "available_delivery_hours": 800,
+        "human_hours_per_accepted_package": 12,
+        "technical_capacity_packages": 66,
+        "accepted_packages": 45,
+        "delivery_hours_used": 540,
+        "delivery_hours_unused": 260,
+        "fixed_operating_cost_rub": 2215000,
+        "variable_agent_cost_rub": 112500,
+        "operating_cost_rub": 2327500,
+        "revenue_rub": 4500000,
+        "operating_result_rub": 2172500,
+        "cost_per_accepted_package_rub": 51722.22
+      },
+      "first_month": {
+        "available_delivery_hours": 720,
+        "human_hours_per_accepted_package": 12,
+        "technical_capacity_packages": 60,
+        "accepted_packages": 45,
+        "delivery_hours_used": 540,
+        "delivery_hours_unused": 180,
+        "fixed_operating_cost_rub": 2215000,
+        "variable_agent_cost_rub": 112500,
+        "operating_cost_rub": 2327500,
+        "revenue_rub": 4500000,
+        "operating_result_rub": 2172500,
+        "cost_per_accepted_package_rub": 51722.22
+      },
+      "monthly_operating_result_delta_rub": 1377500,
+      "first_month_operating_result_delta_rub": 1377500,
+      "annual": {
+        "months": 12,
+        "accepted_packages": 540,
+        "additional_revenue_rub": 18000000,
+        "additional_operating_cost_rub": 1470000,
+        "implementation_rub": 600000,
+        "total_additional_outlays_rub": 2070000,
+        "net_effect_rub": 15930000,
+        "roi_percent": 769.57
+      },
+      "payback_months_from_operation_linear_estimate": 0.44,
+      "required_accepted_packages_to_match_baseline_operating_result": 31,
+      "required_volume_within_technical_capacity": true
+    }
+  },
+  "sensitivity_one_parameter_at_a_time": [
+    {
+      "parameter": "demand_packages_per_month",
+      "value": 30,
+      "accepted_packages": 30,
+      "monthly_operating_result_delta_rub": -100000,
+      "annual_net_effect_rub": -1800000,
+      "roi_percent": -100.0
+    },
+    {
+      "parameter": "demand_packages_per_month",
+      "value": 38,
+      "accepted_packages": 38,
+      "monthly_operating_result_delta_rub": 676000,
+      "annual_net_effect_rub": 7512000,
+      "roi_percent": 359.77
+    },
+    {
+      "parameter": "demand_packages_per_month",
+      "value": 45,
+      "accepted_packages": 45,
+      "monthly_operating_result_delta_rub": 1355000,
+      "annual_net_effect_rub": 15660000,
+      "roi_percent": 669.23
+    },
+    {
+      "parameter": "demand_packages_per_month",
+      "value": 60,
+      "accepted_packages": 50,
+      "monthly_operating_result_delta_rub": 1840000,
+      "annual_net_effect_rub": 20995000,
+      "roi_percent": 838.12
+    },
+    {
+      "parameter": "human_hours_per_accepted_package",
+      "value": 12,
+      "accepted_packages": 45,
+      "monthly_operating_result_delta_rub": 1355000,
+      "annual_net_effect_rub": 15660000,
+      "roi_percent": 669.23
+    },
+    {
+      "parameter": "human_hours_per_accepted_package",
+      "value": 16,
+      "accepted_packages": 45,
+      "monthly_operating_result_delta_rub": 1355000,
+      "annual_net_effect_rub": 15660000,
+      "roi_percent": 669.23
+    },
+    {
+      "parameter": "human_hours_per_accepted_package",
+      "value": 22,
+      "accepted_packages": 36,
+      "monthly_operating_result_delta_rub": 482000,
+      "annual_net_effect_rub": 4796000,
+      "roi_percent": 239.32
+    },
+    {
+      "parameter": "human_hours_per_accepted_package",
+      "value": 28,
+      "accepted_packages": 28,
+      "monthly_operating_result_delta_rub": -294000,
+      "annual_net_effect_rub": -4419000,
+      "roi_percent": -257.07
+    },
+    {
+      "parameter": "agent_cost_per_accepted_package_rub",
+      "value": 1000,
+      "accepted_packages": 45,
+      "monthly_operating_result_delta_rub": 1445000,
+      "annual_net_effect_rub": 16740000,
+      "roi_percent": 1328.57
+    },
+    {
+      "parameter": "agent_cost_per_accepted_package_rub",
+      "value": 3000,
+      "accepted_packages": 45,
+      "monthly_operating_result_delta_rub": 1355000,
+      "annual_net_effect_rub": 15660000,
+      "roi_percent": 669.23
+    },
+    {
+      "parameter": "agent_cost_per_accepted_package_rub",
+      "value": 8000,
+      "accepted_packages": 45,
+      "monthly_operating_result_delta_rub": 1130000,
+      "annual_net_effect_rub": 12960000,
+      "roi_percent": 257.14
+    },
+    {
+      "parameter": "agent_cost_per_accepted_package_rub",
+      "value": 15000,
+      "accepted_packages": 45,
+      "monthly_operating_result_delta_rub": 815000,
+      "annual_net_effect_rub": 9180000,
+      "roi_percent": 104.08
+    },
+    {
+      "parameter": "accepted_package_price_rub",
+      "value": 80000,
+      "accepted_packages": 45,
+      "monthly_operating_result_delta_rub": 1055000,
+      "annual_net_effect_rub": 12060000,
+      "roi_percent": 515.38
+    },
+    {
+      "parameter": "accepted_package_price_rub",
+      "value": 100000,
+      "accepted_packages": 45,
+      "monthly_operating_result_delta_rub": 1355000,
+      "annual_net_effect_rub": 15660000,
+      "roi_percent": 669.23
+    },
+    {
+      "parameter": "accepted_package_price_rub",
+      "value": 120000,
+      "accepted_packages": 45,
+      "monthly_operating_result_delta_rub": 1655000,
+      "annual_net_effect_rub": 19260000,
+      "roi_percent": 823.08
+    }
+  ]
+}

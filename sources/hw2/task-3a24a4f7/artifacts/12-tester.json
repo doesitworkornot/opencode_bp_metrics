@@ -1,0 +1,129 @@
+{
+  "summary": "Реализованы все 15 сценариев designer S01–S15 и C01–C06 требований версии 1 из .delivery/input.json: 19 независимых node:test-проверок, включая 5 проверок настоящего Chromium. S02 и S08 имеют отдельные варианты alice/bob; S05 — три отдельных варианта -1/0/+1 ms. Новый файл checks/task-3a24a4f7-cancellation.test.mjs использует реальное приложение, временную SQLite под /tmp/opencode, свободный HTTP-порт, управляемые часы, полные снимки таблиц и освобождение ресурсов в finally. Единственная подмена HTTP — предусмотренный дизайнером первый ответ 500 в S11. Основание: baseCommit de0ebe1cc7858f578f8423953a0935a97c6d8e3d и Node v26.8.2/linux из .delivery/input.json; интерфейсы проверены по app/server.mjs, app/client.js, app/index.html и app/style.css. Доступный пакет Playwright 1.65.1 подтверждён /home/user/workdir/hw/llm_bp/hw_2/node_modules/playwright/package.json. app/, baseline.test.mjs и runtime-smoke.mjs не изменялись. Согласование учебное, purpose=technical.",
+  "coverage": [
+    {
+      "criterion": "C01",
+      "scenario": "S01",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S01 C01: отмена сохраняет историю и изменяет только статус своей записи"
+    },
+    {
+      "criterion": "C01",
+      "scenario": "S02",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S02 C01: освобождённый слот занимает alice, история и уникальность сохраняются"
+    },
+    {
+      "criterion": "C01",
+      "scenario": "S02",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S02 C01: освобождённый слот занимает bob, история и уникальность сохраняются"
+    },
+    {
+      "criterion": "C02",
+      "scenario": "S03",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S03 C02: отсутствие и подделка сессии дают 401 без изменения данных"
+    },
+    {
+      "criterion": "C02",
+      "scenario": "S04",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S04 C02: чужие booked/cancelled и отсутствующая запись дают одинаковый 404"
+    },
+    {
+      "criterion": "C03",
+      "scenario": "S05",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S05 C03: серверная граница начала now=starts_at-1ms"
+    },
+    {
+      "criterion": "C03",
+      "scenario": "S05",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S05 C03: серверная граница начала now=starts_at+0ms"
+    },
+    {
+      "criterion": "C03",
+      "scenario": "S05",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S05 C03: серверная граница начала now=starts_at+1ms"
+    },
+    {
+      "criterion": "C03",
+      "scenario": "S06",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S06 C03/C05 Chromium: устаревшая кнопка получает реальный 409 на границе начала"
+    },
+    {
+      "criterion": "C05",
+      "scenario": "S06",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S06 C03/C05 Chromium: устаревшая кнопка получает реальный 409 на границе начала"
+    },
+    {
+      "criterion": "C04",
+      "scenario": "S07",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S07 C04: повторная отмена до, ровно в начале и после начала идемпотентна"
+    },
+    {
+      "criterion": "C04",
+      "scenario": "S08",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S08 C04: повторная отмена старой записи не затрагивает новую запись alice"
+    },
+    {
+      "criterion": "C04",
+      "scenario": "S08",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S08 C04: повторная отмена старой записи не затрагивает новую запись bob"
+    },
+    {
+      "criterion": "C05",
+      "scenario": "S09",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S09 C05 Chromium: кнопки, статусы, изоляция владельцев и русский интерфейс"
+    },
+    {
+      "criterion": "C05",
+      "scenario": "S10",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S10 C05 Chromium: отмена и новая запись обновляют оба списка без перезагрузки"
+    },
+    {
+      "criterion": "C05",
+      "scenario": "S11",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S11 C05 Chromium: единственный искусственный 500 виден, повторная отмена идёт на сервер"
+    },
+    {
+      "criterion": "C05",
+      "scenario": "S12",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S12 C05 Chromium: потеря cookie даёт реальный 401, вход и повторная отмена восстанавливаются"
+    },
+    {
+      "criterion": "C06",
+      "scenario": "S13",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S13 C06: отмена и все контрольные строки переживают close/createApp на том же SQLite"
+    },
+    {
+      "criterion": "C06",
+      "scenario": "S14",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S14 C06: после отмены и перезапуска работают health, вход, списки, создание и конфликт"
+    },
+    {
+      "criterion": "C06",
+      "scenario": "S15",
+      "file": "checks/task-3a24a4f7-cancellation.test.mjs",
+      "test": "S15 C06: прежние ошибки входа, списков и создания не изменяют SQLite"
+    }
+  ],
+  "limitations": [
+    "Тесты и Chromium не запускались: согласно .delivery/role.md:6,11 и заданию исполнение выполняет координатор. Это отчёт о созданных проверках, а не об их прохождении.",
+    "Наличие пакета Playwright подтверждено чтением установленного package.json; запуск исполняемого Chromium не проверялся. Ошибка запуска браузера приведёт к падению браузерного теста, silent skip и DOM-моки не используются."
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "task-3a24a4f7",
+  "importedAt": "2026-12-08T14:46:03.062Z",
+  "observedAt": "2026-12-02T08:49:54.898Z",
+  "sourceRepository": "https://github.com/doesitworkornot/opencode_bp_automation",
+  "sourceRevision": "b0650df",
+  "note": "Экспорт технического прогона ДЗ 2. Согласования синтетические.",
+  "files": [
+    {
+      "path": "sources/hw2/task-3a24a4f7/state.json",
+      "sha256": "f2c24b4bf2264f0ded5502ed4a9ba253bb2b5006dd2f465ffd665613d38b6e2e"
+    },
+    {
+      "path": "sources/hw2/task-3a24a4f7/artifacts/10-designer.json",
+      "sha256": "072ec31304a7c1d02e014f66d5adc2837cee75240de0c240add2f75a8712778a"
+    },
+    {
+      "path": "sources/hw2/task-3a24a4f7/artifacts/12-tester.json",
+      "sha256": "15058a3e970f21477f783996775c0fb5ebced833c491bb3106b5bc7e3521ba5a"
+    },
+    {
+      "path": "sources/hw2/task-3a24a4f7/artifacts/17-implementer.json",
+      "sha256": "3e87e5b87155be4c0e63fe2f2969384cf6c702b35554598b69a2414bf970767e"
+    },
+    {
+      "path": "sources/hw2/task-3a24a4f7/artifacts/2-analyst.json",
+      "sha256": "f7d9aab27da7087522d0dcda1fa965a8bd63a53380b4c008226bbcc43a3c5168"
+    },
+    {
+      "path": "sources/hw2/task-3a24a4f7/artifacts/22-reviewer.json",
+      "sha256": "0f5823d19eedc65abe776746bfae77e05d025fa509932bf2042a6e38a9e3175a"
+    },
+    {
+      "path": "sources/hw2/task-3a24a4f7/artifacts/24-diagnostician.json",
+      "sha256": "3f9bc53f56a0afe12a3ac601e49e20df044ff63381371f71f7e35b6a06e7c73e"
+    },
+    {
+      "path": "sources/hw2/task-3a24a4f7/artifacts/26-tester.json",
+      "sha256": "5d59ba1a0727405d9381f426e282736ddb280a4d3231275ce34556e923be98c6"
+    },
+    {
+      "path": "sources/hw2/task-3a24a4f7/artifacts/31-reviewer.json",
+      "sha256": "0e19dba8baff0d91988ff7441eeaf62cda7abbacabe302a1499061342a387437"
+    },
+    {
+      "path": "sources/hw2/task-3a24a4f7/artifacts/33-presenter.json",
+      "sha256": "d8f9e9bfb4b4d5794e9a4d7fee19893a5002f8abeccf3f667c4f298609ecb17f"
+    },
+    {
+      "path": "sources/hw2/task-3a24a4f7/artifacts/9-planner.json",
+      "sha256": "dae3a70bbe6c0b514f11b2d7799ee27e2bba0400c79ec4eec4bdb187544f2acb"
+    }
+  ]
+}

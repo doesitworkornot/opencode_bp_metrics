@@ -1,0 +1,19 @@
+{
+  "category": "test",
+  "cause": "Fixture независимых тестов предполагает наличие /tmp/opencode. Этот каталог предоставлен текущим окружением, но отсутствует в контракте установки проекта. mkdtempSync не создаёт недостающий родительский каталог.",
+  "evidence": [
+    "checks/task-3a24a4f7-cancellation.test.mjs:16: mkdtempSync('/tmp/opencode/task-3a24a4f7-')",
+    "README.md: установка требует Git, Node.js, npm и Chromium; отдельного /tmp/opencode не требует",
+    "reviewer job-8ac53ce5: verdict=changes, замечание среды",
+    "В текущей среде 20/20 тестов проходят, поскольку родительский каталог уже существует"
+  ],
+  "repeatKey": "test-hardcoded-host-temp-parent",
+  "route": "tests",
+  "actions": [
+    "Независимый автор заменяет временный путь на join(tmpdir(), 'task-3a24a4f7-') с импортом node:os.",
+    "Не менять проверки поведения и код приложения.",
+    "Повторить весь набор, затем независимое ревью и проверку из чистой копии."
+  ],
+  "question": "",
+  "options": []
+}

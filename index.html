@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183c42">
+  <meta name="description" content="ДЗ 3: бизнес-метрики агентной разработки. Данные технического прогона OpenCode, мониторинг сбоев и экономическая модель.">
+  <title>Агентная разработка · Метрики процесса</title>
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+  <a class="skip" href="#content">Перейти к показателям</a>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="mark">bp<span>_</span></span><span>Автоматизация разработки<small>Учебный проект · ДЗ 3</small></span></a>
+    <div class="toplinks"><a href="https://github.com/doesitworkornot/opencode_bp_metrics/blob/main/docs/business-metrics.md" target="_blank" rel="noopener">Описание метрик ↗</a><a href="https://github.com/doesitworkornot/opencode_bp_metrics" target="_blank" rel="noopener">Репозиторий ↗</a></div>
+  </header>
+  <main id="content">
+    <section class="intro">
+      <div><p class="eyebrow">ОТ ЗАПРОСА ДО ПРИНЯТОГО РЕЗУЛЬТАТА</p><h1>Что даёт агентная разработка</h1><p class="lead">Результат, качество и затраты одного процесса. Факты прогона и экономический прогноз показаны отдельно.</p></div>
+      <div class="freshness" id="freshness">Загрузка данных…</div>
+    </section>
+    <nav class="tabs" aria-label="Разделы дашборда">
+      <button class="tab active" data-tab="process" aria-current="page">Обзор процесса</button>
+      <button class="tab" data-tab="incidents">Сбои и журнал <span id="incident-count"></span></button>
+      <button class="tab" data-tab="economy">Экономика</button>
+      <button class="tab" data-tab="method">Методика и данные</button>
+    </nav>
+    <section id="filters" class="filters" aria-label="Фильтры выборки">
+      <label class="dataset-label">Источник<select id="dataset"><option value="observed">Прогон ДЗ 2</option><option value="drill">Учебные сбои · симуляция</option></select></label>
+      <label>Созданы с · UTC<input type="date" id="from"></label>
+      <label>По · UTC<input type="date" id="to"></label>
+      <label class="task-filter">Задача<select id="task"><option value="">Все задачи</option></select></label>
+      <button class="button subtle" id="reset">Сбросить</button>
+      <button class="button" id="refresh">Обновить</button>
+    </section>
+    <p id="filter-note" class="filter-note">Выбирается когорта по дате создания. Все её события учитываются до конца доступного снимка.</p>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <div id="error" class="notice danger" role="alert" hidden></div>
+    <section id="process" class="panel"></section>
+    <section id="incidents" class="panel" hidden></section>
+    <section id="economy" class="panel" hidden></section>
+    <section id="method" class="panel" hidden></section>
+    <noscript><p class="notice danger">Для интерактивного дашборда нужен JavaScript. <a href="docs/business-metrics.md">Описание метрик</a> и <a href="data/calculated.json">расчёты в JSON</a> доступны без него.</p></noscript>
+  </main>
+  <footer><span>Проверяемые данные, явные допущения.</span><span>Все отметки времени: UTC · <a href="data/metrics.csv" download>Расчёты CSV</a> · <a href="data/calculated.json" target="_blank">JSON</a></span></footer>
+  <script type="module" src="src/app.mjs"></script>
+</body>
+</html>
